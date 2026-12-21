@@ -1,0 +1,56 @@
+services:
+  # FastAPI REST Server (CPU-only by default — runs on any Windows/Mac/Linux laptop)
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+    ports:
+      - "8000:8000"
+    environment:
+      - CKPT_PATH=/workspace/checkpoints/best.pt
+      - HF_MODEL_REPO=${HF_MODEL_REPO:-}
+      - MOCK_MODE=${MOCK_MODE:-0}
+      - FORCE_CPU=1
+    volumes:
+      - ./checkpoints:/workspace/checkpoints:ro
+      - hf_cache:/workspace/.hf_cache
+
+  # Interactive Gradio Web Studio (CPU-only by default)
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+    command: ["python", "app/gradio_app.py", "--port", "7860"]
+    ports:
+      - "7860:7860"
+    environment:
+      - CKPT_PATH=/workspace/checkpoints/best.pt
+      - HF_MODEL_REPO=${HF_MODEL_REPO:-}
+    volumes:
+      - ./checkpoints:/workspace/checkpoints:ro
+      - hf_cache:/workspace/.hf_cache
+
+  # Optional CUDA GPU FastAPI service: run with `docker compose --profile gpu up api-gpu`
+  api-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - CKPT_PATH=/workspace/checkpoints/best.pt
+      - HF_MODEL_REPO=${HF_MODEL_REPO:-}
+    volumes:
+      - ./checkpoints:/workspace/checkpoints:ro
+      - hf_cache:/workspace/.hf_cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  hf_cache:

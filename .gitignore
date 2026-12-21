@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Data, Latents, Checkpoints & Outputs
+data/
+cache/
+checkpoints/
+outputs/
+wandb/
+*.pt
+*.pth
+*.safetensors
+
+# Keep sample assets in docs/assets
+!assets/*.png
+!assets/*.gif
+!assets/*.svg
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

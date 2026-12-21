@@ -1,0 +1,68 @@
+# High-Capacity Experiment: DiT-B/2 (~155M params) for Colab GPU G4 (96GB) / A100 (40GB)
+
+experiment_name: "dit_base_ot_cfm_celebahq256"
+seed: 42
+
+data:
+  dataset_name: "Ryan-sjtu/celebahq-caption"
+  split: "train"
+  image_size: 256
+  latent_channels: 4
+  latent_size: 32
+  val_ratio: 0.02
+  cache_dir: "./cache/celebahq256_latents"
+  num_workers: 2
+
+encoders:
+  vae_id: "stabilityai/sd-vae-ft-ema"
+  vae_scale_factor: 0.18215
+  clip_id: "openai/clip-vit-large-patch14"
+  max_token_length: 77
+  context_dim: 768
+
+model:
+  variant: "DiT-B/2"
+  in_channels: 4
+  input_size: 32
+  patch_size: 2
+  hidden_size: 768
+  depth: 12
+  num_heads: 12
+  mlp_ratio: 4.0
+  context_dim: 768
+  cfg_drop_prob: 0.10
+
+generative:
+  objective: "cfm"
+  coupling: "ot"
+  timestep_sampling: "logit_normal"
+  logit_mean: 0.0
+  logit_std: 1.0
+  sigma_min: 0.0
+
+training:
+  batch_size: 256
+  grad_accum_steps: 1
+  max_steps: 80000
+  lr: 1.5e-4
+  weight_decay: 0.01
+  warmup_steps: 2000
+  max_grad_norm: 1.0
+  ema_decay: 0.9999
+  mixed_precision: "bf16"
+  use_compile: true
+  log_every: 100
+  val_every: 2500
+  sample_every: 5000
+  save_every: 5000
+  output_dir: "./outputs/dit_base_cfm"
+
+sampling:
+  solver: "heun"
+  nfe: 20
+  cfg_scale: 4.5
+  preview_prompts:
+    - "a photography of a young woman with blonde hair smiling and wearing eyeglasses"
+    - "a close-up portrait of a man with dark hair, beard, and serious expression"
+    - "a photography of a woman with wavy brown hair and red lipstick smiling"
+    - "a portrait of an older man with gray hair wearing a suit and tie"

@@ -1,0 +1,71 @@
+# Flagship Experiment: Latent Optimal-Transport Conditional Flow Matching (DiT-S/2)
+# Hardware Target: Google Colab GPU G4 (96GB) / A100 (40GB) / L4 (24GB)
+
+experiment_name: "dit_small_ot_cfm_celebahq256"
+seed: 42
+
+data:
+  dataset_name: "Ryan-sjtu/celebahq-caption"
+  split: "train"
+  image_size: 256
+  latent_channels: 4
+  latent_size: 32          # 256 / 8 (SD-VAE downsampling factor)
+  val_ratio: 0.02          # 600 held-out validation samples from 30,000
+  cache_dir: "./cache/celebahq256_latents"
+  num_workers: 2
+
+encoders:
+  vae_id: "stabilityai/sd-vae-ft-ema"
+  vae_scale_factor: 0.18215
+  clip_id: "openai/clip-vit-large-patch14"
+  max_token_length: 77
+  context_dim: 768
+
+model:
+  variant: "DiT-S/2"       # Choices: DiT-Tiny/2, DiT-S/2, DiT-B/2
+  in_channels: 4
+  input_size: 32
+  patch_size: 2
+  hidden_size: 384
+  depth: 12
+  num_heads: 6
+  mlp_ratio: 4.0
+  context_dim: 768
+  cfg_drop_prob: 0.10      # Drop text conditioning 10% of the time for CFG
+
+generative:
+  objective: "cfm"         # "cfm" (Flow Matching) or "ddpm" (Diffusion Baseline)
+  coupling: "ot"           # "ot" (Mini-batch Optimal Transport) or "independent" (Rectified Flow)
+  timestep_sampling: "logit_normal"  # "logit_normal" (SD3) or "uniform"
+  logit_mean: 0.0
+  logit_std: 1.0
+  sigma_min: 0.0           # Exact straight-line transport x_t = (1-t)*x_0 + t*x_1
+  ddpm_timesteps: 1000
+  ddpm_beta_schedule: "cosine"
+
+training:
+  batch_size: 256
+  grad_accum_steps: 1
+  max_steps: 60000
+  lr: 2.0e-4
+  weight_decay: 0.01
+  warmup_steps: 1500
+  max_grad_norm: 1.0
+  ema_decay: 0.9999
+  mixed_precision: "bf16"  # Auto-falls back to fp16 on T4 or fp32 on CPU
+  use_compile: true
+  log_every: 100
+  val_every: 2500
+  sample_every: 5000
+  save_every: 5000
+  output_dir: "./outputs/dit_small_cfm"
+
+sampling:
+  solver: "heun"           # "euler", "midpoint", "heun", "rk4"
+  nfe: 20                  # Iso-NFE budget (Heun uses 10 steps x 2 evals = 20 NFE)
+  cfg_scale: 4.5
+  preview_prompts:
+    - "a photography of a young woman with blonde hair smiling and wearing eyeglasses"
+    - "a close-up portrait of a man with dark hair, beard, and serious expression"
+    - "a photography of a woman with wavy brown hair and red lipstick smiling"
+    - "a portrait of an older man with gray hair wearing a suit and tie"
