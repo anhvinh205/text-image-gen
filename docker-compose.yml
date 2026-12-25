@@ -8,7 +8,7 @@ services:
       - "8000:8000"
     environment:
       - CKPT_PATH=/workspace/checkpoints/best.pt
-      - HF_MODEL_REPO=${HF_MODEL_REPO:-}
+      - HF_MODEL_REPO=${HF_MODEL_REPO:-Tomdeptry/latent-flow-dit-celebahq}
       - MOCK_MODE=${MOCK_MODE:-0}
       - FORCE_CPU=1
     volumes:
@@ -25,7 +25,7 @@ services:
       - "7860:7860"
     environment:
       - CKPT_PATH=/workspace/checkpoints/best.pt
-      - HF_MODEL_REPO=${HF_MODEL_REPO:-}
+      - HF_MODEL_REPO=${HF_MODEL_REPO:-Tomdeptry/latent-flow-dit-celebahq}
     volumes:
       - ./checkpoints:/workspace/checkpoints:ro
       - hf_cache:/workspace/.hf_cache
@@ -40,7 +40,7 @@ services:
       - "8000:8000"
     environment:
       - CKPT_PATH=/workspace/checkpoints/best.pt
-      - HF_MODEL_REPO=${HF_MODEL_REPO:-}
+      - HF_MODEL_REPO=${HF_MODEL_REPO:-Tomdeptry/latent-flow-dit-celebahq}
     volumes:
       - ./checkpoints:/workspace/checkpoints:ro
       - hf_cache:/workspace/.hf_cache

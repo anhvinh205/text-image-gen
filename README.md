@@ -3,6 +3,7 @@
 [![CI](https://github.com/anhvinh205/text-image-gen/actions/workflows/ci.yml/badge.svg)](https://github.com/anhvinh205/text-image-gen/actions/workflows/ci.yml)
 [![Open Demo & FastAPI In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/anhvinh205/text-image-gen/blob/main/notebooks/Colab_Demo_and_API.ipynb)
 [![Open Training In Colab](https://img.shields.io/badge/Colab-Train%20%26%20Benchmark-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/anhvinh205/text-image-gen/blob/main/notebooks/Colab_Train_and_Benchmark.ipynb)
+[![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Pretrained%20FP16%20Weights-FFD21E)](https://huggingface.co/Tomdeptry/latent-flow-dit-celebahq)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![PyTorch 2.1+](https://img.shields.io/badge/PyTorch-2.1%2B%20%7C%20SDPA%20%7C%20BF16-ee4c2c.svg)](requirements.txt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -222,7 +223,7 @@ python scripts/benchmark.py \
 # Strip optimizer states & compress 643 MB training checkpoint -> ~76 MB FP16 EMA for serving
 python scripts/push_to_hub.py \
     --ckpt outputs/dit_small_cfm/checkpoints/best.pt \
-    --repo-id <your-hf-username>/latent-flow-dit-celebahq
+    --repo-id Tomdeptry/latent-flow-dit-celebahq
 ```
 
 ### 4. Generate Portraits & ODE Trajectory GIF (GPU or CPU-Only Laptop)
@@ -262,8 +263,8 @@ curl -X POST "http://localhost:8000/generate/image" \
 docker compose up --build api    # FastAPI on http://localhost:8000/docs
 docker compose up --build ui     # Gradio Studio on http://localhost:7860
 
-# Auto-pull ~76 MB weights from Hugging Face Hub on startup:
-HF_MODEL_REPO=<your-hf-username>/latent-flow-dit-celebahq docker compose up --build api
+# Auto-pull ~76 MB pretrained weights from Hugging Face Hub (default: Tomdeptry/latent-flow-dit-celebahq)
+docker compose up --build api
 
 # NVIDIA GPU server (uses CUDA Dockerfile)
 docker compose --profile gpu up --build api-gpu
