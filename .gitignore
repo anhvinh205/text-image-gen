@@ -10,12 +10,12 @@ build/
 venv/
 env/
 
-# Data, Latents, Checkpoints & Outputs
-data/
-cache/
-checkpoints/
-outputs/
-wandb/
+# Data, Latents, Checkpoints & Outputs (root-level only; keep src/data/)
+/data/
+/cache/
+/checkpoints/
+/outputs/
+/wandb/
 *.pt
 *.pth
 *.safetensors
